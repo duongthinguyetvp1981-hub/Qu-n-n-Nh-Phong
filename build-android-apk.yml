@@ -1,0 +1,91 @@
+name: Build Android APK & AAB
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Tải mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cài Java JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Cài Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cài đặt Capacitor
+        run: npm install
+
+      - name: Đóng gói www/
+        run: node scripts/prepare_www.mjs
+
+      - name: Khởi tạo & đồng bộ Android
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          node scripts/patch_android.mjs
+
+      - name: Cấp quyền chạy Gradle
+        run: chmod +x android/gradlew
+
+      - name: Biên dịch Debug APK (cài thử trực tiếp lên điện thoại)
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Biên dịch Release AAB (chưa ký / dùng cho Google Play)
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Ký số Release APK & AAB (nếu đã cấu hình Secrets)
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/release.jks
+          ./gradlew assembleRelease bundleRelease \
+            -Pandroid.injected.signing.store.file=app/release.jks \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+          rm -f app/release.jks
+
+      - name: Gom file xuất ra dist-android/
+        run: |
+          mkdir -p dist-android
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist-android/QuanAnNhaPhong-debug.apk
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk dist-android/QuanAnNhaPhong-release-signed.apk
+          fi
+          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then
+            cp android/app/build/outputs/bundle/release/app-release.aab dist-android/QuanAnNhaPhong-release.aab
+          fi
+          ls -lh dist-android/
+
+      - name: Tải file APK & AAB lên Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuanAnNhaPhong-Android
+          path: dist-android/*
+          retention-days: 30
