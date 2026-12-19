@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quán Ăn Nhà Phong</title>
+<meta name="claude:search" content="Game pixel art quản lý quán ăn quê Việt Nam kết hợp nông trại nhẹ, có phim mở đầu. Người chơi dọn quán, trồng rau, nấu món theo khẩu vị khách, thuê nhân viên, trang trí, thăng hạng quán và mở Sổ tay Di sản về tín ngưỡng thờ Mẫu. Phong cách ấm áp giống Stardew Valley và các game quản lý nhà hàng.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1B1017">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="menu">
+<div id="stage" tabindex="-1">
+  <canvas id="cv" aria-label="Khung hình trò chơi Quán Ăn Nhà Phong"></canvas>
+
+  <p id="tag" class="menuonly">Gìn giữ hương quê, lan tỏa hồn Việt</p>
+  <nav id="menu">
+    <button id="bCont" hidden>Chơi tiếp</button>
+    <button id="bNew">Chơi mới</button>
+    <button id="bIntro">Xem phim mở đầu</button>
+  </nav>
+
+  <div id="sub" class="intro" aria-live="polite"></div>
+  <div id="introCtrl" class="intro">
+    <button id="skipStep" title="Chuyển sang cảnh tiếp theo">Cảnh tiếp <kbd>Space</kbd></button>
+    <button id="skip" title="Bỏ qua toàn bộ phim mở đầu">Bỏ qua <kbd>Esc</kbd></button>
+  </div>
+
+  <div id="hudL" class="play">
+    <div id="tl">
+      <button id="rankBox" class="wood"><span id="lvBadge">Lv.1</span><span class="lv-meta"><span id="rankN"></span><span id="xpBar"><b id="xpFill"></b><em id="xpTxt"></em></span></span></button>
+      <div class="pur"><span class="wood" data-ic="coin" title="Xu của quán"><span id="coins"></span></span><span class="wood" data-ic="lotus" title="Quỹ công đức, giữ riêng"><span id="fund"></span></span><span class="wood" id="repPill" data-ic="rep" title="Uy tín quán (<50đ lập tức ngừng nhận khách &amp; phạt 100 xu)"><span id="repVal">65</span><small>/100</small></span></div>
+    </div>
+    <section id="qBox" aria-label="Nhiệm vụ"></section>
+  </div>
+  <div id="tr" class="play">
+    <div id="time" class="wood"><img id="cicon" class="ic" alt=""><span id="clock"></span><small id="day"></small></div>
+    <button id="sign" data-on="0"><b>Đóng cửa</b></button>
+    <button id="cog" data-ic="gear" aria-label="Cài đặt"></button>
+  </div>
+  <button id="rest" class="play" hidden>Đi nghỉ</button>
+  <button id="lure" class="play" data-ic="lure" title="Rao mời thêm khách vào quán"><b>Mời khách</b></button>
+  <button id="quanAlert" class="play" hidden data-a="goquan" title="Nhấn để quay về Quán phục vụ ngay"></button>
+  <div id="tray" class="play" aria-label="Khay món ăn đang bưng" hidden></div>
+  <div id="tutBar" class="play" hidden></div>
+  <nav id="nav" class="play"><button data-a="worldmap" data-ic="map" title="Bản đồ tổng quan Làng quê (Phím M)">Bản đồ</button><button data-map="cho" data-ic="cho">Chợ</button><button data-map="lang" data-ic="road">Làng</button><button data-map="quan" data-ic="comque">Quán</button><button data-map="dientho" data-ic="lotus">Điện</button><button data-map="vuon" data-ic="leaf">Vườn</button><button data-map="dinh" data-ic="trada">Đình</button></nav>
+  <nav id="dock" class="play"><button data-p="kho" data-ic="box">Kho</button><button data-p="thucdon" data-ic="menu">Thực đơn</button><button data-p="sangtao" data-ic="pot">Sáng tạo</button><button data-p="nhanvien" data-ic="staff">Nhân viên</button><button data-p="trangtri" data-ic="lantern">Trang trí</button><button data-p="so" data-ic="book">Sổ tay</button></nav>
+  <div id="touchPad" class="play" hidden aria-label="Điều khiển cảm ứng">
+    <div id="dpad">
+      <button type="button" class="dp-u" data-dir="w" aria-label="Đi lên">▲</button>
+      <button type="button" class="dp-l" data-dir="a" aria-label="Đi trái">◀</button>
+      <button type="button" class="dp-r" data-dir="d" aria-label="Đi phải">▶</button>
+      <button type="button" class="dp-d" data-dir="s" aria-label="Đi xuống">▼</button>
+    </div>
+    <div id="touchActs">
+      <button type="button" id="btnSprint" aria-label="Chạy nhanh">Chạy</button>
+      <button type="button" id="btnAct" data-a="touchAct" aria-label="Tương tác">E</button>
+    </div>
+  </div>
+  <div id="toasts" class="play" aria-live="polite"></div>
+  <div id="modal" hidden></div>
+  <div id="say" class="play" hidden></div>
+</div>
+<p id="turn">Xoay ngang điện thoại để chơi thoải mái hơn<br><button type="button" data-a="fullscreen">Toàn màn hình &amp; Xoay ngang</button></p>
+<script src="js/px.js"></script>
+<script src="js/shader.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/data.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/game.js"></script>
+<script src="js/chess.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

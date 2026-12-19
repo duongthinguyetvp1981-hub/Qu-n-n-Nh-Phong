@@ -1,0 +1,22 @@
+{
+  "appId": "vn.nhaphong.quanan",
+  "appName": "Quán Ăn Nhà Phong",
+  "webDir": "www",
+  "backgroundColor": "#1B1017",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#1B1017",
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#1B1017"
+    }
+  }
+}

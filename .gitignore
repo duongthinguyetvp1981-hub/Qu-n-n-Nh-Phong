@@ -1,0 +1,16 @@
+# Thư mục tạm & dependency
+node_modules/
+www/
+dist-android/
+.vs/
+
+# Khóa ký số Android (TUYỆT ĐỐI không đẩy lên Git!)
+*.jks
+*.keystore
+key.properties
+local.properties
+
+# File build đơn lẻ HTML (có thể tạo lại bằng build_single_file.ps1)
+android/app/build/
+android/.gradle/
+android/build/
